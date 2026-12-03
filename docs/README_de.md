@@ -24,7 +24,7 @@
 | **Aktualität & Echtheit** | 30%–50% sind veraltet, Ghost-Jobs oder Headhunter-Reposts | **100% Live & Verifiziert** (Direkte ATS-API-Abfragen + Schema.org Echtzeitprüfung) |
 | **Datenschutz & Privatsphäre** | Lebensläufe werden auf externen Cloud-Servern gespeichert | **100% Lokal & Vertraulich** (Daten verbleiben ausschließlich lokal in `<workdir>/.job-search/`) |
 | **Matching-Qualität** | Reine Keyword-Treffer mit vielen Fehlalarmen | **Zweistufiges Evidenzbasiertes Scoring** (Zitiert echte Fakten, keine KI-Halluzinationen) |
-| **Bewerbungs-Management** | Manuelle Excel-Tabellen und unübersichtliche Lesezeichen | **Interaktive 4-Theme Workbench** (Kanban, Tabellenfilter, Shortcuts, 1-Klick Pitch Hooks) |
+| **Bewerbungs-Management** | Manuelle Excel-Tabellen und unübersichtliche Lesezeichen | **Interaktive 2-Theme Workbench** (Kanban, Tabellenfilter, Shortcuts, 1-Klick Pitch Hooks) |
 | **Agent-Integration** | Isoliert von modernen KI-Workflows | **Natives Agent-Skill-Protokoll** (Antigravity, Claude Code, Cursor, OpenClaw ready) |
 
 ---

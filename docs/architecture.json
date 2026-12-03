@@ -22,7 +22,7 @@
         "id": "delivery-views",
         "label": "Delivery & Ecosystem",
         "focus": ["scorer", "workbench", "reports", "notion"],
-        "note": "Standalone 4-theme client workbench, multi-region executive reports, and Notion sync."
+        "note": "Standalone 2-theme client workbench, multi-region executive reports, and Notion sync."
       }
     ]
   },
