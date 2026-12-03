@@ -4,7 +4,7 @@
   "locale": "zh / en / de",
   "canonicalMap": "references/workbench.md",
   "requiredCapabilities": ["Select/Listbox", "Scrollbar"],
-  "ownership": {"Select/Listbox": "native"},
+  "ownership": {"Select/Listbox": "hybrid: .lx custom listbox for primary UI dropdowns, native select for kanban status and configuration booleans"},
   "requiredCommands": ["unit", "e2e", "accessibility", "configuration"],
   "commands": {
     "unit": "python3 scripts/test_analytics.py && python3 scripts/test_workbench.py",

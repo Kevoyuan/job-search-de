@@ -41,39 +41,22 @@ Workbench interface language reads `delivery.workbench_language` (`zh`, `en` or 
 When localized job display text is available, keep the existing base field for backward compatibility and add `<field>Zh` / `<field>En` variants (for example `reasonZh` and `reasonEn`). English and bilingual views must fall back honestly to the stored base value when a translation is absent.
 
 
-Workbench UI supports instant client-side theme switching across 4 curated design systems:
-- `notion`: Editorial Craft Warm Workspace — the reference look, kept exactly as shipped. Do not restyle it when reworking the other themes.
-- `obsidian`: editorial index on deep green-tinted slate (`#181d1d` canvas, `#212827` surface, sage `#c8d8a9` accent, dark green `#243d2d` strengths / dark rose `#442d31` gaps).
-- `bauhaus`: warm gray-green industrial (`#e8e8e3` resin, square zero radii, dark `#30392d` table header with light text, olive-yellow `#d7de79` primary, 4px header rule).
-- `bento`: pale mint workspace (`#eef3f1` canvas, white surface, forest `#426e58` accent, 7–12px radii, soft shadows, pill score badges, 3px left rule on evidence panels).
+Workbench UI supports instant client-side theme switching across exactly 2 curated palettes:
+- `notion` (Light, default): warm paper workspace — `#f7f6f3` canvas, `#ffffff` card surface, charcoal ink `#2e2d29`, forest accent `#1e5e3a`, soft three-layer warm shadows.
+- `dark`: neutral charcoal — `#121417` canvas, `#1b1e23` surface, `#22262c` lift, `#2a2f37` hover, ink `#eaecef`, sage accent `#a8cdb5`, layered black shadows.
 
-Theme selection is pure CSS-driven (zero LLM token consumption) and persists across page reloads in browser `localStorage`.
+Both themes share the same layout, typography and component geometry; only tokens change. Runtime tokens live in `templates/workbench_template.html`, with a "Visual Polish" layer at the end of the stylesheet owning the final calibrated values. No separate theme pack is injected at build time — the generated workbench stays a single self-contained HTML file.
 
-### Theme refresh pack
+Theme selection is pure CSS-driven (zero LLM token consumption) and persists across page reloads in browser `localStorage`. Stored values outside the `notion` / `dark` allowlist fall back to Light; shortcuts are `1` (Light) and `2` (Dark).
 
-`templates/theme-refresh.css` holds the treatment for the three non-default
-themes; `scripts/build_workbench.py` appends it to the end of the main
-stylesheet at build time, so the generated workbench stays a single
-self-contained HTML file. Every selector in the pack must be scoped with
-`:is(html[data-theme="obsidian"],html[data-theme="bauhaus"],html[data-theme="bento"])`
-or a single non-default `html[data-theme="…"]` attribute selector. A rule that
-matches `notion`, or an unscoped `html[data-theme]` selector, silently changes
-the reference look and fails the contract below.
+### Theme verification
 
-Two failure modes are easy to hit and cheap to avoid:
-
-- The literal `</style>` sequence anywhere in the pack (including inside a
-  comment) terminates the stylesheet element early and drops the remaining CSS
-  without any console error. Write "the closing style tag" instead.
-- Per-theme token blocks only win when their selector is at least as specific as
-  the one shipped in the template; `html[data-theme="obsidian"]` beats the
-  template's `[data-theme="obsidian"]`, a bare `[data-theme]` does not.
-
-Verification after any theme change: compare computed styles of the shipped
-workbench against the previous build for `notion` (must be identical), and
-against the approved preview for the other three themes. `scripts/test_workbench_browser.cjs`
-plus a computed-style probe covers this; the probe list used for direction A
-("索引编辑") lives in the project's `design-demos/theme-redesign/verify-applied.cjs`.
+Verification after any theme change: run `scripts/test_workbench_browser.cjs` and
+`scripts/test_analytics_layout.cjs` across both themes and all three locales.
+Every foreground/background pair must meet WCAG AA (4.5:1 for normal text). The
+current calibrated pairs are documented in `DESIGN.md` §2 — Light muted/subtle
+4.54:1 and faint/white 5.55:1; Dark muted/surface 7.44:1 and faint/surface 5.38:1.
+Do not introduce glass blur, neon glow or pure black while retuning tokens.
 
 ## Interactive candidate config editor
 
@@ -99,7 +82,7 @@ candidate config (.job-search/profile.md, preferences.md, settings.ini)
               ↓
 build_workbench.py + templates/workbench_template.html
               ↓
-generated job-hunt-workbench.html (interactive, editable, 5 themes)
+generated job-hunt-workbench.html (interactive, editable, 2 themes)
 ```
 
 
@@ -142,6 +125,10 @@ Main-list rows expand in place into two labeled panels: green for stored fit
 evidence, rose for gaps and risks. Both use readable text and dark-theme variants.
 On small screens they stack vertically. Filtering hides the expanded tray with
 its parent job. Full details retain the same color distinction and all job data.
+For rows with a validated `jobosAssessment`, the detail drawer also shows the
+JobOS multi-dimensional breakdown: match score, Technical Fit, Hiring Readiness,
+Application Priority, six category bars, hard constraints, coverage confidence
+and recruiter verdict. Triage-only or unverified scores never render this panel.
 
 
 ## Collected-job tag statistics
@@ -155,14 +142,17 @@ clearly labeled fictional fixture.
 
 ## Canonical UI Map
 
-The vanilla workbench accepts browser/OS-owned option popup geometry. Existing
-native selects remain the owner for themes, languages, filters and configuration;
-analytics reuses this choice. Buttons use the shared `.btn` recipe. SVG chart
-marks use the documented keyboard button adapter in `templates/analytics.js`.
+The vanilla workbench uses a themed custom listbox for the primary UI dropdowns
+(language, theme, freshness, score) while keeping the native `<select>` in the
+DOM for value storage, form semantics and `onchange` compatibility. The compact
+`.kanban-status-select` and the configuration editor's boolean controls stay
+native, with browser/OS-owned popup geometry accepted in those dense surfaces.
+Buttons use the shared `.btn` recipe. SVG chart marks use the documented keyboard
+button adapter in `templates/analytics.js`.
 
 | Capability | Canonical owner | Source of truth | Allowed variants | Verification |
 |---|---|---|---|---|
-| Select/Listbox | Native HTML select in workbench template and analytics module | DESIGN.md and this contract | single option popup / multiple matrix display selectors | test_analytics_browser.cjs and test_config_editor.cjs |
+| Select/Listbox | `.lx` listbox (`enhanceSelect` in workbench template) for primary UI dropdowns; native select for kanban status and configuration booleans; native selects in analytics module | DESIGN.md and this contract | themed listbox with keyboard navigation / native option popup / multiple matrix display selectors | test_analytics_browser.cjs, test_workbench_browser.cjs and test_config_editor.cjs |
 | Scrollbar | Platform scrollbar, global template stylesheet | Existing workbench layout | document / chart horizontal region / bounded exact-values table | test_analytics_layout.cjs keyboard scrolling and overflow |
 
 Analytics is a local synchronous read-only projection. Empty/no-result states and

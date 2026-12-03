@@ -13,4 +13,5 @@ tmp/
 
 # Agent workspace data (local memory/notes) and the standalone promo-video project
 .workbuddy-ai/
+.workbuddy/
 promo-video/

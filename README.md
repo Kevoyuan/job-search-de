@@ -51,8 +51,8 @@ The agent extracts your background, asks for missing preferences, searches compa
 ## What you get
 
 - **Job shortlist:** official application links, locations, and freshness labels. Missing dates are marked as unknown.
-- **Match evidence:** strengths, gaps, and supporting CV evidence in the workbench. Reports are available on request.
-- **Browser workbench:** open the generated `job-hunt-workbench.html` to filter jobs, switch between table and kanban views, and track applications. Includes five themes and Chinese, English, and German interfaces.
+- **Match evidence:** strengths, gaps, and supporting CV evidence in the workbench, plus JobOS multi-dimensional scores (match score, Technical Fit, Hiring Readiness, rule-based Application Priority) with hard constraints kept separate. Reports are available on request.
+- **Browser workbench:** open the generated `job-hunt-workbench.html` to filter jobs, switch between table and kanban views, and track applications. Includes Light and Dark themes and Chinese, English, and German interfaces.
 
 ![Job workbench](docs/images/workbench-table.png)
 

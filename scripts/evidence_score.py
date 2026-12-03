@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Prepare a requirement review or validate and score an explicit evidence assessment."""
+"""Prepare a JobOS requirement review or validate and score an explicit assessment."""
 import argparse,json
 from pathlib import Path
-from scoring_policy import requirements,apply_policy,load_policy,WEIGHTS
+from scoring_policy import requirements,apply_policy,load_policy
+from jobos_scoring import review_skeleton
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
@@ -14,12 +15,20 @@ def main():
     job=json.loads(Path(args.job).read_text())
     policy=load_policy(Path(args.settings).read_text() if args.settings else '',Path(args.preferences).read_text() if args.preferences else '')
     if args.review:
-        job['evidenceAssessment']=json.loads(Path(args.review).read_text());job['scoreStage']='evidence'
+        review=json.loads(Path(args.review).read_text())
+        if args.preferences and not review.get('preferencesText'):
+            review['preferencesText']=Path(args.preferences).read_text()
+        job['evidenceAssessment']=review;job['scoreStage']='evidence'
         result=apply_policy(job,policy)
-        if result['scoreStage']!='evidence': parser.error('Incomplete evidence review: UNKNOWN and missing evidence cannot produce a final score')
+        if not result.get('jobosAssessment'):
+            parser.error('No assessable evidence: fill requirementCoverage or the legacy dimensions')
     else:
-        result={'requirements':requirements(job),'eligibility':apply_policy(job,policy)['eligibility'],
-          'dimensions':{key:{'status':'UNKNOWN','jobEvidence':'','candidateEvidence':'','reason':''} for key in WEIGHTS},
-          'hardConstraints':[{'kind':kind,'status':'UNKNOWN','evidence':''} for kind in ('experience','language','drivingLicence')]}
+        rows=requirements(job)
+        skeleton=review_skeleton(job,rows)
+        if args.preferences:
+            skeleton['preferencesText']=Path(args.preferences).read_text()
+        skeleton['requirements']=rows
+        skeleton['eligibility']=apply_policy(job,policy)['eligibility']
+        result=skeleton
     Path(args.output).write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
 if __name__=='__main__':main()

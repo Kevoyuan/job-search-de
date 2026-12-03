@@ -82,7 +82,7 @@
       "id": "workbench",
       "type": "frontend",
       "label": "Interactive Workbench",
-      "sublabel": "4 Themes / Kanban / Table",
+      "sublabel": "2 Themes / Kanban / Table",
       "tag": "Client-Side Zero-Cloud",
       "pos": [790, 90],
       "size": [150, 64]
@@ -217,7 +217,7 @@
       "dot": "amber",
       "title": "Multi-Theme Interactive Delivery",
       "items": [
-        "4 distinct zero-token CSS themes (Editorial Craft, Dark Velocity, Industrial Precision, Spatial Quartz)",
+        "2 distinct zero-token CSS themes (Light, Dark)",
         "Direct local editing via native File System Access API",
         "Kanban & table views with one-click tailored pitch generation"
       ]

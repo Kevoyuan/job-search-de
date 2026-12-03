@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.8.0 — 2026-12-03
+
+- Replace Stage 2 scoring with the JobOS v0.3 multi-dimensional model: requirement-level `MATCH/PARTIAL/GAP/UNKNOWN` valuation feeding backward-compatible `matchScore`, separate **Technical Fit** and **Hiring Readiness**, and rule-based **Application Priority**. Preferences affect priority only, never technical scores.
+- Add `scripts/jobos_scoring.py` and update `evidence_score.py` to prepare requirement-by-requirement reviews and deterministically compute category scores, hard constraints, coverage confidence and recruiter verdicts. `UNKNOWN` requirements are excluded and disclosed instead of being scored as failures; hard-constraint `FAIL` remains a separate eligibility gate.
+- Render the full multi-dimensional breakdown in the job detail drawer (headline metrics, six category bars, hard constraints, confidence and verdict). Existing triage/unverified scores, table badges and browser state remain unchanged.
+- Consolidate the workbench from five palettes to two — Light (warm paper) and Dark (neutral charcoal with sage accent) — with recalibrated tokens at WCAG AA or better, refined component craft, and updated DESIGN.md / docs / architecture assets.
+- Replace the native language, theme, freshness and score dropdowns with a keyboard-accessible custom listbox; collapse the empty daily action queue into a single inline hint; align all documentation and test contracts with the two-theme, hybrid-select model.
+
 ## 1.7.1 — 2026-11-17
 
 - Recognize experience requirements such as “7+ years in engineering”, including lists of alternative specialties, while keeping equivalent qualifications for review and avoiding company-age claims.

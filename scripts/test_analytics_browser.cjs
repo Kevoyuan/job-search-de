@@ -91,7 +91,7 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     for(const lang of ['zh','en','de']) {
       await page.selectOption('#langSelector',lang);
       assert.equal(await page.locator('#analyticsView h1').textContent(),await page.evaluate(()=>ac().title));
-      for(const theme of ['notion','dark','obsidian','bauhaus','bento']) {
+      for(const theme of ['notion','dark']) {
         await page.selectOption('#themeSelector',theme);
         for(const width of [390,1440,1728]) {
           await page.setViewportSize({width,height:1000});
@@ -113,6 +113,6 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     await page.evaluate(()=>{JOBS[0].analytics.industry='<img src=x onerror=alert(1)>';renderAnalytics();});
     assert.equal(await page.locator('#analyticsView img').count(),0);
     assert.deepEqual(errors,[]);
-    console.log('Lieflat charts and analytics checks passed: aggregate math, filters, drilldown, 45 locale/theme/viewport combinations, empty states and safe rendering.');
+    console.log('Lieflat charts and analytics checks passed: aggregate math, filters, drilldown, 18 locale/theme/viewport combinations, empty states and safe rendering.');
   } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1);});

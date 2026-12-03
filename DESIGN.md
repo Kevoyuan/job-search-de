@@ -17,49 +17,37 @@
 
 ## 2. Color Palette & Roles
 
-The workbench supports 5 curated palettes. Every palette enforces a single primary chromatic accent with saturation strictly controlled below 80%, absolute neutral bases, zero neon glow artifacts, and strict WCAG AA contrast compliance. Pure black (`#000000`) is strictly banned across all themes.
+The workbench supports **exactly 2 curated palettes** — Light (`data-theme="notion"`, default) and Dark (`data-theme="dark"`). Both enforce a single primary chromatic accent with saturation strictly controlled below 80%, absolute neutral bases, zero neon glow artifacts, and strict WCAG AA contrast compliance. Pure black (`#000000`) is strictly banned. Runtime tokens live in `templates/workbench_template.html`; a **"Visual Polish"** layer at the end of the stylesheet owns the final calibrated values for both themes.
 
-### 2.1 Editorial Craft (Default: Warm Paper & Ink Workspace)
-- **Canvas White** (`#ffffff`): Primary card and table container surface
-- **Warm Paper Canvas** (`#f7f6f5`): Page backdrop and drawer body background
-- **Charcoal Ink** (`#37352f`): Primary text; warm signature charcoal (Zinc-950 depth)
-- **Muted Slate** (`#787671`): Secondary labels, timestamps, and table headers
-- **Whisper Border** (`#e5e3df`): 1px hairline dividers and structural borders
-- **Strong Hairline** (`#c8c4be`): Focused card edges and interactive borders
-- **Forest Ink Accent** (`#1e5e3a`): Primary chromatic accent for CTAs, active indicators, and focus rings (Saturation: 51%, Contrast: 7.73:1 AAA)
+### 2.1 Light (Default: Warm Paper & Ink Workspace)
+- **Warm Paper Canvas** (`#f7f6f3`): Page backdrop; cards and table containers float on `--bg-surface: #ffffff`
+- **Recessed Surface** (`#f2f0ec`): Subtle wells, stat chips, table headers
+- **Hover Wash** (`#ebe8e2`): Row hover and interactive fills
+- **Charcoal Ink** (`#2e2d29`): Primary text (13.78:1 on white, AAA)
+- **Muted Slate** (`#6f6d68`): Secondary labels, timestamps, table headers (4.54:1 AA on subtle)
+- **Faint Slate** (`#6b6862`): Placeholders and faint shortcuts (5.55:1 AA on white)
+- **Whisper Border** (`#e7e4de`): 1px hairline dividers
+- **Strong Hairline** (`#d5d0c8`): Focused card edges and interactive borders
+- **Forest Ink Accent** (`#1e5e3a`): Primary chromatic accent for CTAs, active indicators and focus rings (Saturation: 51%, 7.73:1 on white, AAA)
+- **Primary Tint** (`#e9f2ec`): Focus rings, active pills, selected listbox state
 - **Verified Fresh Green** (`#1aae39`, tint `#d9f3e1`): High-freshness semantic indicator
-- **Active Warning Amber** (`#dd5b00`, tint `#ffe8d4`): Medium-fit and recent active semantic indicator
-- **Forest Slate Neutral Info** (`#1d5446`, tint `#e6f0ed`): Work model tags and informative indicators (Contrast: 7.49:1 AAA)
+- **Active Warning Amber** (`#dd5b00`, tint `#ffe8d4`): Medium-fit and recent-active indicator
+- **Forest Slate Neutral Info** (`#1d5446`, tint `#e6f0ed`): Work model tags (7.49:1 AAA)
+- **Elevation**: Three-layer warm shadows (`0 1px 2px rgba(55,53,47,.04)` → `0 12px 32px -8px rgba(55,53,47,.14)`), never neon or ungrounded
 
-### 2.2 Dark Velocity (Dark: High-Contrast Cybernetic Engine)
-- **Void Canvas** (`#010102`): Deepest dark backdrop (never pure `#000000`)
-- **Surface Elevation** (`#0f1011`): Card bodies, table rows, and control bars
-- **Surface Lift** (`#141516`): Hover state and modal surface
-- **High-Contrast Ink** (`#f7f8f8`): Primary high-contrast light text
-- **Muted Steel** (`#8a8f98`): Secondary text, metadata, and column headers
-- **Subtle Charcoal** (`#62666d`): Faint shortcuts and placeholder text
-- **Hairline Rule** (`#23252a`): 1px card and divider borders; strong variant `#34343a`
-- **Cold Titanium Monochrome Accent** (`#f4f4f5`): Primary monochromatic accent for active pills and focus rings; primary CTA button in titanium card with obsidian carbon text (`#09090b`, Contrast: 18.10:1 AAA)
-- **Semantic Green** (`#27a644`, bg `rgba(39, 166, 68, 0.16)`): Verified job status indicator
-- **Semantic Amber** (`#f59e0b`, bg `rgba(245, 158, 11, 0.16)`): Active job status indicator
-- **Titanium Neutral Info** (`#e4e4e7`, bg `rgba(255, 255, 255, 0.08)`): Zero-chroma informative tag badges
-
-### 2.3 Industrial Precision (Functional Industrial Minimalism)
-- **Technical Composite Resin** (`#ece9e2`): Warm matte composite resin canvas
-- **Anodized Aluminum Surface** (`#f7f6f3`): Matte faceplate and container surface
-- **Recessed Bay** (`#e2ded6`): Sunken channel and drawer backdrop
-- **Deep Carbon Ink** (`#191a1b`): High-contrast precision dark ink
-- **Hairline Seam** (`#c8c4bc`): Crisp CNC precision dividers
-- **Braun Signal Orange Accent** (`#e8590c`, button `#c2410c`): Tuning dial and action key accent (Saturation: 75%, Contrast: 5.18:1 AA)
-- **Tactile Keycap Shadow** (`0 1px 2px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.85)`): Mechanical tactile convex key relief
-- **Warm Stone Anodized Neutral Info** (`#44403c`, tint `#eae7df`): Functional industrial neutral info badges (Contrast: 8.31:1 AAA)
-
-### 2.4 Spatial Quartz (Translucent Quartz Glassmorphism)
-- **Ambient Warm Quartz Canvas** (`#f6f4f0`): Fixed radial warm ambient light canvas (zero cold blue glare)
-- **Frosted Quartz Surface** (`rgba(255, 255, 255, 0.72)`): Multi-layer frosted glass with `backdrop-filter: blur(24px) saturate(180%)`
-- **High-Contrast Charcoal** (`#1d1d1f`): Ultra-crisp modern ink
-- **Warm Amber Topaz Quartz Accent** (`#b45309`, text `#78350f`): Natural gemstone accent with soft diffuse lighting (Contrast: 5.02:1 AA)
-- **Quartz Specular Border** (`rgba(255, 255, 255, 0.85)`): Crystal inner reflection (`inset 0 1px 0 rgba(255, 255, 255, 0.95)`)
+### 2.2 Dark (Neutral Charcoal & Soft Sage)
+- **Void Canvas** (`#121417`): Deepest dark backdrop (never pure `#000000`)
+- **Surface Elevation** (`#1b1e23`): Card bodies, table rows, control bars
+- **Surface Lift** (`#22262c`): Recessed wells, stat chips, table headers
+- **Hover Wash** (`#2a2f37`): Row hover and interactive fills
+- **High-Contrast Ink** (`#eaecef`): Primary text (14.12:1 on surface, AAA)
+- **Muted Steel** (`#a5aeb9`): Secondary text, metadata, column headers (7.44:1 AA)
+- **Faint Steel** (`#8a939f`): Placeholders and faint shortcuts (5.38:1 AA)
+- **Hairline Rule** (`#2c313a`): 1px card and divider borders; strong variant `#3a414c`
+- **Soft Sage Accent** (`#a8cdb5`): Primary chromatic accent and focus rings (9.60:1 on surface, AAA); primary CTA carries dark carbon text `#17251c`
+- **Primary Tint** (`#26372e`): Focus rings and active pills
+- **Semantic Green** (`#92cda3`): Verified status; **Semantic Amber** (`#dfbd82`): Active status
+- **Elevation**: Layered black shadows; no glow, no glass blur
 
 ---
 
@@ -87,10 +75,15 @@ The workbench supports 5 curated palettes. Every palette enforces a single prima
 
 - **Buttons (`.btn`)**:
   - Flat, tactile push feedback. No outer glow or ungrounded drop shadows.
-  - Geometry: Strict `border-radius: var(--radius-md)` (8px in Notion/Linear, 0px in Bauhaus, 12px in Bento).
+  - Geometry: Strict `border-radius: var(--radius-md)` (8px), consistent across both themes. Minimum 34px control height.
   - Hover: Subtle background shift (`transform: translateY(-1px)`).
   - Active: Physical tactile depression (`transform: translateY(1px)`).
   - Focus: Dedicated `:focus-visible` ring (`2px solid var(--border-focus)`, `outline-offset: 2px`).
+- **Dropdowns (`.lx` custom listbox)**:
+  - Native `<select>` elements for language, theme, freshness and score are wrapped by `enhanceSelect()` into a themed listbox (`.lx-trigger` / `.lx-menu` / `.lx-option`). The native select stays in the DOM (hidden) for value storage, form semantics and `onchange` compatibility — the popup is fully owned by the design system.
+  - Trigger: 34px, `--bg-surface`, hairline border, caret rotates 180deg on open. Selected option carries a check glyph and `--primary` text.
+  - Keyboard: ArrowUp/ArrowDown navigate, Enter/Space select, Escape closes and returns focus to the trigger, Tab dismisses. Click-outside closes. `aria-haspopup="listbox"`, `aria-expanded`, `role="option"`, `aria-selected`.
+  - Language switches re-sync option labels through `window.__lxRefresh` (called from `applyLanguage`). The compact `.kanban-status-select` remains native to preserve its dense layout.
 - **Cards & Rows (`.kanban-card`, `.job-row`)**:
   - Elevation communicates semantic hierarchy. Tinted whisper shadows matching background tone.
   - Micro-motion: `will-change: transform; transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.15s;`.
@@ -136,7 +129,7 @@ The workbench supports 5 curated palettes. Every palette enforces a single prima
 
 - 🚫 **Banned: Cartoon Emoji Decoration**: Zero consumer emojis (🎯, 🚀, 💬, 📝, ⚙️, 🇩🇪, 🎨) in interface labels, buttons, or badge elements. All icons must be clean Open Design SVG glyphs.
 - 🚫 **Banned: AI Neon Purple/Cyan Glows**: No uncalibrated gradients from `#6366f1` to `#ec4899`, no radial neon backdrops.
-- 🚫 **Banned: Pure Black (`#000000`)**: Void canvas must use off-black (`#090a0c` or `#010102`), primary text must use charcoal ink (`#37352f`).
+- 🚫 **Banned: Pure Black (`#000000`)**: Dark canvas must use off-black (`#121417`), primary text must use charcoal ink (`#2e2d29`).
 - 🚫 **Banned: `Inter` Font Monotony**: Use `Geist` and `Geist Mono` for distinctive, modern software character.
 - 🚫 **Banned: Generic Serifs**: No `Times New Roman`, `Georgia`, or `Garamond` in dashboard interfaces.
 - 🚫 **Banned: Unchecked Outline Stripping**: Never declare `outline: none` without providing an explicit `:focus-visible` replacement.
@@ -161,9 +154,9 @@ The workbench supports 5 curated palettes. Every palette enforces a single prima
 - Desktop cards use two columns; narrow screens use one. The drawer body owns scrolling, footer actions wrap, controls have 44px targets, and textareas grow with content. English, Chinese and German UI labels follow the existing language selector; source document wording is retained.
 - Regression coverage: `scripts/test_config_editor.cjs` checks zero-request operation, source round trips, CRLF/comments/code fences, safe text rendering, drafts, validation and three languages at 390/1440/1728px.
 
-### Dark (Themely, `data-theme="dark"`)
+### Dark (`data-theme="dark"`)
 
-Neutral charcoal canvas `#17191c`, elevated surface `#202328`, muted surface `#292d33`, text `#edf0f2`, secondary text `#b6bdc6`, border `#59636f`, and green accent `#a8cdb5` with dark button text `#17251c`. Preserves the default layout and fonts. Select Dark in the theme menu or press 5; the existing local preference persists across reloads.
+Neutral charcoal canvas `#121417`, elevated surface `#1b1e23`, muted surface `#22262c`, text `#eaecef`, secondary text `#a5aeb9`, border `#2c313a`, and soft sage accent `#a8cdb5` with dark button text `#17251c`. Preserves the default layout and fonts. Select Dark in the theme dropdown or press `2` (`1` switches back to Light); the existing local preference persists across reloads. Stored theme values outside the `notion` / `dark` allowlist fall back to Light.
 
 ## 9. Collected-job analytics
 

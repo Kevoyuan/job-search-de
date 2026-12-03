@@ -28,8 +28,14 @@ class ScoringPolicyTests(unittest.TestCase):
         result=apply_policy(job,{'maxRequiredYears':3})
         self.assertEqual(result['score'],100)
         self.assertEqual(result['eligibility']['status'],'EXCLUDED_SENIORITY')
+        # JobOS treats UNKNOWN as insufficient evidence, not a factual GAP:
+        # the category becomes unassessable and scores renormalize over the rest.
         review['dimensions']['experience']['status']='UNKNOWN'
-        self.assertEqual(apply_policy(job)['scoreStage'],'unverified')
+        result=apply_policy(job)
+        self.assertEqual(result['scoreStage'],'evidence')
+        self.assertEqual(result['score'],100)
+        self.assertEqual(result['jobosAssessment']['coverageConfidence'],'medium')
+        self.assertEqual(result['jobosAssessment']['coverageCounts']['UNKNOWN'],1)
     def test_required_years_without_word_experience(self):
         job={'description_raw':'Required Experience\n7+ years in engineering supply chain, technical procurement, or manufacturing engineering'}
         result=apply_policy(job,{'maxRequiredYears':4})

@@ -59,6 +59,25 @@ class WorkbenchTests(unittest.TestCase):
         self.assertIsNone(normalize_job({})["score"])
         self.assertEqual(normalize_job(dict(fit="89.5"))["score"], 89.5)
 
+    def test_jobos_assessment_survives_normalization(self):
+        review = {"requirementCoverage": [{
+            "id": "r1", "requirement": "Python", "category": "Hard Skills",
+            "importance": "required", "status": "MATCH", "candidateEvidence": ["e01"],
+        }]}
+        result = normalize_job({"id": "j1", "scoreStage": "evidence", "evidenceAssessment": review})
+        assessment = result["jobosAssessment"]
+        self.assertEqual(result["score"], 100)
+        self.assertEqual(assessment["matchScore"], 100)
+        self.assertEqual(assessment["technicalFit"]["score"], 100)
+        self.assertIsNone(assessment["hiringReadiness"]["score"])
+        self.assertEqual(assessment["applicationPriority"]["level"], "UNKNOWN")
+
+    def test_template_renders_multi_dimensional_breakdown(self):
+        template = (Path(__file__).resolve().parent.parent / "templates" / "workbench_template.html").read_text()
+        self.assertIn('id="jobDetailFitSection"', template)
+        self.assertIn('function renderJobosFit', template)
+        self.assertIn('fitTechnical:', template)
+
     def test_generator_accepts_both_containers_without_mutating_source(self):
         script = Path(__file__).with_name("build_workbench.py")
         rows = [dict(id="a67", fit=89, co="Mayflower"), dict(id="unknown")]

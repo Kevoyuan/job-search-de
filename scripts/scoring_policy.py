@@ -1,10 +1,26 @@
-"""Deterministic seniority gates and evidence-score provenance. No model calls."""
+"""Deterministic seniority gates and JobOS multi-dimensional score provenance. No model calls."""
 import configparser
 import re
 import math
 from html import unescape
 
-WEIGHTS = {'hardSkills':30, 'experience':25, 'technicalDepth':20, 'domain':10, 'education':5, 'communication':10}
+from jobos_scoring import (
+    CATEGORY_WEIGHTS, assess as jobos_assess, normalize_hard_status,
+)
+
+# Legacy six-dimension weight names, retained for older reviews and callers.
+WEIGHTS = {
+    'hardSkills': 30, 'experience': 25, 'technicalDepth': 20,
+    'domain': 10, 'education': 5, 'communication': 10,
+}
+LEGACY_CATEGORY_WEIGHTS = {
+    'hardSkills': CATEGORY_WEIGHTS['Hard Skills'],
+    'experience': CATEGORY_WEIGHTS['Experience'],
+    'technicalDepth': CATEGORY_WEIGHTS['Technical Depth'],
+    'domain': CATEGORY_WEIGHTS['Domain Alignment'],
+    'education': CATEGORY_WEIGHTS['Education'],
+    'communication': CATEGORY_WEIGHTS['Soft Skills / Stakeholder Fit'],
+}
 
 def load_policy(settings='', preferences=''):
     cfg=configparser.ConfigParser(interpolation=None)
@@ -66,26 +82,12 @@ def requirements(job):
     return items
 
 def evidence_result(job):
+    """JobOS matchScore from a documented review; None means not assessable."""
     review=job.get('evidenceAssessment')
     if not isinstance(review,dict): return None
-    dimensions=review.get('dimensions',{})
-    if not isinstance(dimensions,dict): return None
-    total=0
-    for key,weight in WEIGHTS.items():
-        item=dimensions.get(key,{})
-        if not isinstance(item,dict): return None
-        status=item.get('status')
-        if status not in ('MATCH','PARTIAL','GAP'): return None
-        if not isinstance(item.get('jobEvidence'),str) or not item['jobEvidence'].strip(): return None
-        if status in ('MATCH','PARTIAL') and not (isinstance(item.get('candidateEvidence'),str) and item['candidateEvidence'].strip()): return None
-        if not isinstance(item.get('reason'),str) or not item['reason'].strip(): return None
-        total+=weight*{'MATCH':1,'PARTIAL':0.5,'GAP':0}[status]
-    checks=review.get('hardConstraints')
-    if not isinstance(checks,list) or not checks: return None
-    for check in checks:
-        if not isinstance(check,dict) or check.get('status') not in ('MATCH','GAP','NOT_APPLICABLE') or not check.get('evidence'): return None
-    if not {'experience','language','drivingLicence'}.issubset({c.get('kind') for c in checks}): return None
-    return total
+    assessment=jobos_assess(job, review, LEGACY_CATEGORY_WEIGHTS)
+    if assessment is None: return None
+    return assessment['matchScore']
 
 def apply_policy(job, policy=None):
     result=dict(job); policy=policy or {}; analysis=dict(result.get('analysis') or {})
@@ -107,12 +109,29 @@ def apply_policy(job, policy=None):
     title=str(result.get('title','')).lower()
     if policy.get('excludeManagers') and re.search(r'\bmanager\b|经理',title) and not any(x in title for x in policy.get('managerExceptions',[])) and not re.search(r'engineering|technical|software|工程|技术',title):
         reasons.append({'code':'EXCLUDED_MANAGEMENT','evidence':result.get('title','')})
-    score=evidence_result(result)
+    review=result.get('evidenceAssessment')
+    assessment=jobos_assess(result, review, LEGACY_CATEGORY_WEIGHTS) if isinstance(review,dict) else None
+    score=assessment['matchScore'] if assessment else None
     requested=result.get('scoreStage')
+    if assessment is not None:
+        result['jobosAssessment']=assessment
+    else:
+        result.pop('jobosAssessment',None)
     if score is not None and requested=='evidence':
         result['score']=score; result['scoreStage']='evidence'
-        for check in result['evidenceAssessment']['hardConstraints']:
-            if check['status']=='GAP': reasons.append({'code':'EXCLUDED_HARD_REQUIREMENT','evidence':check['evidence']})
+        seen=set()
+        for check in assessment['hardConstraints']:
+            if check['status']=='FAIL':
+                evidence=check['candidateEvidence'] or check['requirement']
+                if evidence not in seen:
+                    reasons.append({'code':'EXCLUDED_HARD_REQUIREMENT','evidence':evidence})
+                    seen.add(evidence)
+        for check in review.get('hardConstraints',[]):
+            if isinstance(check,dict) and normalize_hard_status(check.get('status'))=='FAIL':
+                evidence=check.get('evidence') or check.get('candidateEvidence') or check.get('kind')
+                if evidence and evidence not in seen:
+                    reasons.append({'code':'EXCLUDED_HARD_REQUIREMENT','evidence':evidence})
+                    seen.add(evidence)
     else:
         result['scoreStage']='triage' if requested=='triage' else 'unverified'
     result['eligibility']={'status':reasons[0]['code'] if reasons else 'NOT_EXCLUDED','reasons':reasons,'policy':policy}

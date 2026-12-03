@@ -31,8 +31,8 @@
 
 ## Benutzeroberfläche & Demo
 
-### 4 Design-Themes in Echtzeit (0 Token Reines CSS)
-> Nahtloser Wechsel zwischen **Editorial Craft (Warmes Dokumenten-Layout)**, **Dark Velocity (Dunkler Modus)**, **Industrielle Präzision (Funktionaler Minimalismus)** und **Spatial Quartz (Transluzentes Quarzglas)** ohne Token-Kosten. Drücken Sie <kbd>1</kbd> / <kbd>2</kbd> / <kbd>3</kbd> / <kbd>4</kbd> zum sofortigen Umschalten.
+### 2 Design-Themes in Echtzeit (0 Token Reines CSS)
+> Nahtloser Wechsel zwischen **Light (Warmes Dokumenten-Layout)** und **Dark (Neutraler Kohlenstoff-Seegrün-Akzent)** ohne Token-Kosten. Drücken Sie <kbd>1</kbd> / <kbd>2</kbd> zum sofortigen Umschalten.
 
 ![Workbench Theme-Wechsler](images/theme-switcher.gif)
 
@@ -69,8 +69,8 @@
 ## Hauptfunktionen
 
 - **Datenschutz an erster Stelle**: Skill-Logik und Kandidatendaten sind strikt entkoppelt. Persönliche Daten und Präferenzen verbleiben ausschließlich lokal in `<workdir>/.job-search/`.
-- **4 Design-Themes in Echtzeit**: Nahtloser Wechsel zwischen **Editorial Craft (Warmes Dokumenten-Layout)**, **Dark Velocity (Dunkler Modus)**, **Industrielle Präzision (Funktionaler Minimalismus)** und **Spatial Quartz (Transluzentes Quarzglas)** ohne Token-Kosten.
-- **Tastatur-Power-Navigation**: Schnelle Navigation mit <kbd>J</kbd>/<kbd>K</kbd>, Aufklappen mit <kbd>Enter</kbd>, Karrierelink öffnen mit <kbd>O</kbd>, Suche mit <kbd>/</kbd> und Themes mit <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd>/<kbd>4</kbd>.
+- **2 Design-Themes in Echtzeit**: Nahtloser Wechsel zwischen **Light (Warmes Dokumenten-Layout)** und **Dark (Neutraler Kohlenstoff mit Seegrün-Akzent)** ohne Token-Kosten.
+- **Tastatur-Power-Navigation**: Schnelle Navigation mit <kbd>J</kbd>/<kbd>K</kbd>, Aufklappen mit <kbd>Enter</kbd>, Karrierelink öffnen mit <kbd>O</kbd>, Suche mit <kbd>/</kbd> und Themes mit <kbd>1</kbd>/<kbd>2</kbd>.
 - **1-Klick-Bewerbungs-Pitch**: Generiert ein maßgeschneidertes Anschreiben-Intro basierend auf den verifizierten Match-Kriterien.
 - **Schnellfilter-Chips**: 1-Klick-Filter für `Fit ≥ 85`, `Raum Frankfurt`, `100% Remote`, `Nur Englisch` und `Zu bewerben`.
 - **Direkte ATS-Erkennung**: Ruft aktuelle Stellenangebote direkt über offizielle ATS-APIs ab (Greenhouse, Lever, Ashby, SmartRecruiters, Personio, Workable).
@@ -122,7 +122,7 @@
 2. **Direkte Multi-Kanal-ATS-Erkennung**: Fragt offizielle ATS-Schnittstellen (Greenhouse, Ashby, Lever, SmartRecruiters, Personio, Workable) über `download.sh` und `parse_ats.py` direkt ab – ohne veraltete Aggregator-Zwischenstationen.
 3. **Strukturierte Verifikations-Pipeline**: Prüft HTTP-Verfügbarkeit und Schema.org JSON-LD Metadaten (`datePosted`, `validThrough`, Aktivstatus) in Echtzeit für präzise Frischekategorien.
 4. **Zweistufiger Evidenz-Scoring-Kern**: Isoliert ungesicherte externe Stellenbeschreibungen hinter einer Sicherheitsgrenze. Jede Bewertung im Stufe-2-Deep-Match muss belegte Fakten aus `profile.md` zitieren (keine KI-Halluzinationen).
-5. **Universelle Bereitstellung & Interaktive Workbench**: Liefert mehrsprachige Managementberichte, optionale Notion-Synchronisation und eine eigenständige HTML-Workbench mit 4 umschaltbaren Design-Themes.
+5. **Universelle Bereitstellung & Interaktive Workbench**: Liefert mehrsprachige Managementberichte, optionale Notion-Synchronisation und eine eigenständige HTML-Workbench mit 2 umschaltbaren Design-Themes.
 
 ---
 

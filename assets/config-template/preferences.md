@@ -36,7 +36,11 @@ This file is normally generated from a few confirmation choices after the candid
 - Workbench required:
 - Status system (none / Notion / other):
 
-<!-- Executable seniority constraints live in settings.ini [seniority]:
+<!-- The location, work-model, compensation and hard-exclusion lines above are the
+preference snapshot used by the JobOS Application Priority rule. They affect priority
+only, never Technical Fit or Hiring Readiness. Missing values stay UNKNOWN.
+
+Executable seniority constraints live in settings.ini [seniority]:
 target_years_min, target_years_max, exclude_non_engineering_managers,
 manager_title_exceptions. An optional [thresholds] max_required_years overrides
  the target maximum for explicit required experience. Blank means unconstrained. -->

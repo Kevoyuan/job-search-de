@@ -160,16 +160,6 @@ def main():
 
     template_html = template_html.replace("__APPLICATION_TRACKING_JS__", (SKILL_ROOT / "templates/application-tracking.js").read_text(encoding="utf-8"))
 
-    # 4b. Inject the optional theme refresh pack (scoped to the non-default themes).
-    theme_refresh_file = SKILL_ROOT / "templates" / "theme-refresh.css"
-    if theme_refresh_file.exists():
-        theme_css = theme_refresh_file.read_text(encoding="utf-8")
-        template_html = template_html.replace(
-            "</style>",
-            "/* theme refresh pack */\n" + theme_css + "\n</style>",
-            1,
-        )
-
     # 5. Inject Values
     title_map = {
         "zh": "德国岗位求职工作台",

@@ -24,15 +24,15 @@
 | **공고 최신성 및 신뢰도** | 30%~50%가 마감된 유령 공고 또는 헤드헌터 중복 게시물 | **100% 실시간 검증 완료** (기업 공식 ATS API 직수집 + Schema.org 실시간 검증) |
 | **개인정보 보호** | 이력서 데이터가 외부 클라우드 데이터베이스에 업로드됨 | **100% 로컬 프라이빗** (데이터는 로컬 `<workdir>/.job-search/` 에만 보관) |
 | **매칭 스코어링 신뢰도** | 단순 키워드 매칭으로 인한 오매칭 빈번 | **2단계 근거 기반 스코어링** (실제 이력서 팩트만을 인용, 허위 매칭 차단) |
-| **지원 및 파이프라인 관리** | 번거로운 수동 엑셀 정리 및 북마크 분실 | **4테마 반응형 워크벤치** (칸반 보드, 다차원 필터, 단축키, 원클릭 피치 복사) |
+| **지원 및 파이프라인 관리** | 번거로운 수동 엑셀 정리 및 북마크 분실 | **2테마 반응형 워크벤치** (칸반 보드, 다차원 필터, 단축키, 원클릭 피치 복사) |
 | **AI 에이전트 연동** | 최신 AI 워크플로우와 단절됨 | **네이티브 Agent Skill 지원** (Antigravity, Claude Code, Cursor, OpenClaw 완벽 호환) |
 
 ---
 
 ## 데모 및 인터페이스
 
-### 4가지 디자인 테마 실시간 전환 (0 토큰 순수 CSS)
-> **Editorial Craft (감성 문서)**, **Dark Velocity (다크 모드)**, **Industrial Precision (정밀 미니멀)**, **Spatial Quartz (공간 쿼츠 글래스)** 4가지 테마를 0 토큰으로 실시간 전환. 숫자 키 <kbd>1</kbd> / <kbd>2</kbd> / <kbd>3</kbd> / <kbd>4</kbd> 로 즉시 전환.
+### 2가지 디자인 테마 실시간 전환 (0 토큰 순수 CSS)
+> **Light (감성 문서)**, **Dark (중립 차콜 + 세이지 그린)** 2가지 테마를 0 토큰으로 실시간 전환. 숫자 키 <kbd>1</kbd> / <kbd>2</kbd> 로 즉시 전환.
 
 ![Workbench 테마 전환 데모](images/theme-switcher.gif)
 
@@ -69,8 +69,8 @@
 ## 주요 기능 및 특징
 
 - **개인정보 보호 및 데이터 분리**：Skill 로직과 지원자 데이터의 엄격한 분리. 개인 이력 및 조건 설정은 로컬 `<workdir>/.job-search/` 에만 보관.
-- **4가지 고품격 비주얼 테마**：**Editorial Craft**, **Dark Velocity (다크 모드)**, **Industrial Precision**, **Spatial Quartz** 를 0 토큰으로 실시간 전환.
-- **강력한 키보드 단축키 내비게이션**：<kbd>J</kbd>/<kbd>K</kbd> 이동, <kbd>Enter</kbd> 상세 펼치기, <kbd>O</kbd> 공식 채용공고 이동, <kbd>/</kbd> 빠른 검색, <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd>/<kbd>4</kbd> 테마 전환.
+- **2가지 고품격 비주얼 테마**：**Light**, **Dark** 를 0 토큰으로 실시간 전환.
+- **강력한 키보드 단축키 내비게이션**：<kbd>J</kbd>/<kbd>K</kbd> 이동, <kbd>Enter</kbd> 상세 펼치기, <kbd>O</kbd> 공식 채용공고 이동, <kbd>/</kbd> 빠른 검색, <kbd>1</kbd>/<kbd>2</kbd> 테마 전환.
 - **원클릭 지원 맞춤형 피치(Pitch) 복사**：검증된 JD 매칭 근거를 기반으로 완성도 높은 커버레터 도입부를 즉시 생성하여 클립보드에 복사.
 - **빠른 프리셋 필터 칩**：`Fit ≥ 85`, `프랑크푸르트 지역`, `100% 원격`, `영어 전용`, `지원 대기 공고` 1초 원클릭 필터링.
 - **ATS 공식 API 직접 연동**：Greenhouse, Lever, Ashby, SmartRecruiters, Personio, Workable 공식 API로부터 최신 공고 직수집.
@@ -122,7 +122,7 @@
 2. **공식 ATS 다채널 수집 엔진**: Greenhouse, Ashby, Lever, SmartRecruiters, Personio, Workable 등의 공식 ATS 엔드포인트에 직접 연결하여 만료 공고 및 중개 플랫폼 노이즈를 완벽 차단.
 3. **구조화 검증 및 정규화 파이프라인**: HTTP 상태 코드 및 Schema.org JSON-LD 메타데이터(`datePosted`, `validThrough`, 채용 상태)를 실시간 분석하여 공고 신선도를 엄격히 분류.
 4. **2단계 정밀 근거 스코어링 코어**: 신뢰할 수 없는 외부 JD로부터의 프롬프트 주입 공격을 차단하고, `profile.md`의 검증된 팩트만을 인용하여 AI 환각(Hallucination) 점수를 원천 방지.
-5. **다양한 테마 워크벤치 및 리포트 전달**: 지역별 종합 리포트, Notion 양방향 동기화, 4가지 전용 테마를 갖춘 독립형 클라이언트 워크벤치(File System Access API를 통한 직접 저장 지원)를 제공.
+5. **다양한 테마 워크벤치 및 리포트 전달**: 지역별 종합 리포트, Notion 양방향 동기화, 2가지 전용 테마(Light/Dark)를 갖춘 독립형 클라이언트 워크벤치(File System Access API를 통한 직접 저장 지원)를 제공.
 
 ---
 

@@ -18,7 +18,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
    await page.setViewportSize({width,height:1000});
    for(const lang of ['zh','en','de']){
     await page.selectOption('#langSelector',lang);
-    for(const theme of ['notion','dark','obsidian','bauhaus','bento']){
+    for(const theme of ['notion','dark']){
      await page.selectOption('#themeSelector',theme);
      for(const key of ['cities','industry','role','technologies','workModel']){
       await page.locator('[data-action="tab"][data-key="distribution"]').click();
@@ -61,6 +61,6 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
   await page.waitForTimeout(100);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'200% reflow');
   assert.deepEqual(errors,[]);
-  console.log('Analytics layout passed: physical SVG scale, full label bounds, 3 locales, 5 themes, 4 widths, keyboard scrolling and 200% reflow.');
+  console.log('Analytics layout passed: physical SVG scale, full label bounds, 3 locales, 2 themes, 4 widths, keyboard scrolling and 200% reflow.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1);});
