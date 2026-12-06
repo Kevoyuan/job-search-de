@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.1 — 2026-12-06
+
+- Speed up job analytics and requirement extraction by 10–19× with byte-identical output: compile the 336 technology-alias patterns and the requirement-clause patterns once at import instead of rebuilding them for every field of every job, skip an alias regex scan when a lowercase substring test already rules the alias out, and replace the O(n²) requirement de-duplication scan with a set key.
+- `parse_ats.py` on a 1,142-row corpus drops from ~210 s to ~11 s and `build_workbench.py` on 1,000 jobs from ~45 s to ~4.4 s. `ats_results.json` and the embedded workbench job payload are unchanged.
+
 ## 1.8.0 — 2026-12-03
 
 - Replace Stage 2 scoring with the JobOS v0.3 multi-dimensional model: requirement-level `MATCH/PARTIAL/GAP/UNKNOWN` valuation feeding backward-compatible `matchScore`, separate **Technical Fit** and **Hiring Readiness**, and rule-based **Application Priority**. Preferences affect priority only, never technical scores.

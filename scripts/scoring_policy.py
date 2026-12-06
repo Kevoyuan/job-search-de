@@ -46,6 +46,22 @@ def load_policy(settings='', preferences=''):
             'excludeManagers':cfg.getboolean('seniority','exclude_non_engineering_managers',fallback=False),
             'managerExceptions':[x.strip().lower() for x in cfg.get('seniority','manager_title_exceptions',fallback='product manager').split(',') if x.strip()]}
 
+_SCRIPT_STYLE=re.compile(r'<(script|style)\b[^>]*>.*?</\1>',re.I|re.S)
+_TAG=re.compile(r'<[^>]+>')
+_REQ_SPLIT=re.compile(r'[\n;；。]|(?<=[.!?])\s+')
+_REQ_PREFERRED=re.compile(r'preferred|nice.to.have|a plus|ideally|wünschenswert|von vorteil|idealerweise|加分|优先',re.I)
+_REQ_OPTIONAL=re.compile(r'not required|nicht erforderlich|无需|不要求',re.I)
+_REQ_YEARS=re.compile(r'(\d+)\s*(?:[-–—]\s*(\d+)\s*)?\+?\s*(?:years?|jahre[n]?|年)',re.I)
+_REQ_EXPERIENCE=re.compile(r'experience|erfahrung|经验',re.I)
+_REQ_YEARS_IN=re.compile(r'\b\d+\s*(?:[-–—]\s*\d+\s*)?\+?\s*years?\s+in\b',re.I)
+_REQ_YEARS_IN_BUSINESS=re.compile(r'\byears?\s+in\s+(?:business|operation|existence)\b',re.I)
+_REQ_UP_TO=re.compile(r'up to|bis zu|最多|不超过',re.I)
+_REQ_OR=re.compile(r'\bor\b|\boder\b|或',re.I)
+_REQ_DEGREE=re.compile(r'degree|qualification|bachelor|master|phd|equivalent|alternative|studium|abschluss|gleichwertig|学位|学历|同等',re.I)
+_REQ_LANGUAGE=re.compile(r'english|german|deutsch|英语|德语',re.I)
+_REQ_DRIVING=re.compile(r'driving licen[cs]e|driver.?s licen[cs]e|führerschein|驾照',re.I)
+
+
 def job_text(job):
     values=[]
     for key in ('jd','jdEn','jdDe','jdZh','description','requirements','description_raw'):
@@ -53,32 +69,37 @@ def job_text(job):
         if isinstance(value,list): value='\n'.join(str(v) for v in value if isinstance(v,str))
         if isinstance(value,str) and value: values.append(value)
     text=unescape('\n'.join(values))
-    text=re.sub(r'<(script|style)\b[^>]*>.*?</\1>', '', text, flags=re.I|re.S)
-    return re.sub(r'<[^>]+>', '\n', text)
+    text=_SCRIPT_STYLE.sub('', text)
+    return _TAG.sub('\n', text)
 
 def requirements(job):
     items=[]
+    seen=set()
     section_level='required'
-    for clause in re.split(r'[\n;；。]|(?<=[.!?])\s+',job_text(job)):
+    for clause in _REQ_SPLIT.split(job_text(job)):
         clause=clause.strip()
         if not clause: continue
         heading=clause.strip(' #:*-').lower()
         if heading in ('preferred','preferred qualifications','nice to have','wünschenswert','加分项'): section_level='preferred'; continue
         if heading in ('required','requirements','required qualifications','must have','anforderungen','必需条件'): section_level='required'; continue
-        preferred=section_level=='preferred' or bool(re.search(r'preferred|nice.to.have|a plus|ideally|wünschenswert|von vorteil|idealerweise|加分|优先',clause,re.I))
-        optional=bool(re.search(r'not required|nicht erforderlich|无需|不要求',clause,re.I))
+        preferred=section_level=='preferred' or bool(_REQ_PREFERRED.search(clause))
+        optional=bool(_REQ_OPTIONAL.search(clause))
         # Experience context prevents company ages, dates and benefit durations becoming requirements.
-        years=re.search(r'(\d+)\s*(?:[-–—]\s*(\d+)\s*)?\+?\s*(?:years?|jahre[n]?|年)',clause,re.I)
-        experience=bool(re.search(r'experience|erfahrung|经验',clause,re.I)) or bool(re.search(r'\b\d+\s*(?:[-–—]\s*\d+\s*)?\+?\s*years?\s+in\b',clause,re.I) and not re.search(r'\byears?\s+in\s+(?:business|operation|existence)\b',clause,re.I))
+        years=_REQ_YEARS.search(clause)
+        experience=bool(_REQ_EXPERIENCE.search(clause)) or bool(_REQ_YEARS_IN.search(clause) and not _REQ_YEARS_IN_BUSINESS.search(clause))
         item={'text':clause,'level':'preferred' if preferred else 'mentioned' if optional else 'required', 'kind':'other'}
         if years and experience:
             item.update(kind='experience',minimum=int(years[1]),maximum=int(years[2]) if years[2] else None)
-            if re.search(r'up to|bis zu|最多|不超过',clause,re.I): item['level']='mentioned'
+            if _REQ_UP_TO.search(clause): item['level']='mentioned'
             # Alternative qualifications need review, not an unconditional exclusion.
-            if re.search(r'\bor\b|\boder\b|或',clause,re.I) and re.search(r'degree|qualification|bachelor|master|phd|equivalent|alternative|studium|abschluss|gleichwertig|学位|学历|同等',clause,re.I): item['level']='review'
-        elif re.search(r'english|german|deutsch|英语|德语',clause,re.I): item['kind']='language'
-        elif re.search(r'driving licen[cs]e|driver.?s licen[cs]e|führerschein|驾照',clause,re.I): item['kind']='drivingLicence'
-        if item not in items: items.append(item)
+            if _REQ_OR.search(clause) and _REQ_DEGREE.search(clause): item['level']='review'
+        elif _REQ_LANGUAGE.search(clause): item['kind']='language'
+        elif _REQ_DRIVING.search(clause): item['kind']='drivingLicence'
+        # Same equality as the previous "item not in items" scan, without the O(n^2) list walk.
+        key=(item['text'],item['level'],item['kind'],'minimum' in item,item.get('minimum'),
+             'maximum' in item,item.get('maximum'))
+        if key not in seen:
+            seen.add(key); items.append(item)
     return items
 
 def evidence_result(job):

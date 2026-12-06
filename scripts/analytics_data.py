@@ -95,24 +95,69 @@ def literal_match(alias, source):
     return re.search(r'(?<![a-z0-9_+#])'+re.escape(alias)+r'(?![a-z0-9_+#])',source,re.I)
 
 
+def _alias_pattern(alias):
+    return re.compile(r'(?<![a-z0-9_+#])'+re.escape(alias)+r'(?![a-z0-9_+#])',re.I)
+
+
+def _prefilter_safe(alias):
+    """True when a lowercase substring test cannot miss a real re.I match.
+
+    Only two lowering behaviours can break "regex hit => substring hit": a multi-character
+    lowercase expansion (e.g. U+0130) and the context-dependent final-sigma rule. Aliases
+    that contain neither keep the fast path; anything else always runs the regex.
+    """
+    for ch in alias:
+        low=ch.lower()
+        if len(low)!=1: return False
+        if ch=='\u03a3' or low in ('\u03c2','\u03c3'): return False
+    return True
+
+
+# Compiled once at import. The per-job scan used to rebuild 336 patterns for every field of
+# every job, which dominated parse_ats.py and build_workbench.py. Order follows TECH_ALIASES,
+# so iteration order and every emitted technology stay identical.
+ALIAS_ENTRIES=[(_alias.lower() if _prefilter_safe(_alias) else None,
+                _alias_pattern(_alias),_alias,_name)
+               for _alias,_name in TECH_ALIASES.items()]
+CLAUSE_SPLIT=re.compile(r'[;；\n。]')
+
+_CITY_HAN=re.compile(r'[\u4e00-\u9fff]')
+CITY_ENTRIES=[]
+for _alias in CITY_ALIASES:
+    if _CITY_HAN.search(_alias):
+        CITY_ENTRIES.append((None,None,_alias))          # plain substring test, as before
+    else:
+        CITY_ENTRIES.append((_alias.lower() if _prefilter_safe(_alias) else None,
+                             re.compile(r'(?<!\w)'+re.escape(_alias)+r'(?!\w)',re.I),_alias))
+
+
+
 def source_text(value):
     if isinstance(value,str): return value.strip()
     if isinstance(value,list): return '\n'.join(source_text(v) for v in value if isinstance(v,(str,list)))
     return ''
 
 
+_LANGUAGE_CLAUSE=re.compile(r'英语|德语|英文|德文|english|german|deutsch|当地语言|德[/／、+ ]英|英[/／、+ ]德',re.I)
+_NON_LANGUAGE_CLAUSE=re.compile(r'经验|开发|架构|工程|系统|软件|技术栈|数据|编程|experience|engineer|develop|software|technical|programming',re.I)
+
+
 def language_only(source):
     # A whole saved summary must be about language proficiency, not just mention it.
-    clauses=[c.strip() for c in re.split(r'[;；\n。]',source) if c.strip()]
-    language=r'英语|德语|英文|德文|english|german|deutsch|当地语言|德[/／、+ ]英|英[/／、+ ]德'
-    return bool(clauses) and all(re.search(language,c,re.I) and not re.search(
-        r'经验|开发|架构|工程|系统|软件|技术栈|数据|编程|experience|engineer|develop|software|technical|programming',c,re.I) for c in clauses)
+    clauses=[c.strip() for c in CLAUSE_SPLIT.split(source) if c.strip()]
+    return bool(clauses) and all(_LANGUAGE_CLAUSE.search(c) and not _NON_LANGUAGE_CLAUSE.search(c)
+                                 for c in clauses)
+
+
+_CLAUSE_NOT_REQUIRED=re.compile(r'not required|nicht erforderlich|无需|不要求|非必需',re.I)
+_CLAUSE_PREFERRED=re.compile(r'nice.to.have|preferred|a plus|加分|优先|wünschenswert|von vorteil',re.I)
+_CLAUSE_REQUIRED=re.compile(r'\brequired\b|\bmust\b|mandatory|必需|必须|硬性要求|erforderlich|zwingend',re.I)
 
 
 def requirement_from_clause(clause):
-    if re.search(r'not required|nicht erforderlich|无需|不要求|非必需',clause,re.I): return 'mentioned'
-    preferred=bool(re.search(r'nice.to.have|preferred|a plus|加分|优先|wünschenswert|von vorteil',clause,re.I))
-    required=bool(re.search(r'\brequired\b|\bmust\b|mandatory|必需|必须|硬性要求|erforderlich|zwingend',clause,re.I))
+    if _CLAUSE_NOT_REQUIRED.search(clause): return 'mentioned'
+    preferred=bool(_CLAUSE_PREFERRED.search(clause))
+    required=bool(_CLAUSE_REQUIRED.search(clause))
     return 'preferred' if preferred and not required else 'required' if required and not preferred else 'mentioned'
 
 
@@ -168,6 +213,7 @@ TITLE_ROLES = [
 
 
 TITLE_ROLES = [(pattern, role) for pattern, role, _ in OCCUPATION_ROLES] + TITLE_ROLES
+TITLE_ROLE_PATTERNS=[(re.compile(pattern,re.I),role) for pattern,role in TITLE_ROLES]
 
 
 def clean(value):
@@ -189,9 +235,12 @@ def normalize_analytics(job):
         out['evidence']['cities'] = clean(evidence['cities'])
     else:
         loc = clean(job.get('location')) or clean(job.get('loc'))
-        out['cities'] = list(dict.fromkeys(canonical for alias, canonical in CITY_ALIASES.items()
-                                          if (alias in loc if re.search(r'[\u4e00-\u9fff]', alias)
-                                              else re.search(r'(?<!\w)' + re.escape(alias) + r'(?!\w)', loc, re.I))))
+        loc_low = loc.lower()
+        out['cities'] = list(dict.fromkeys(
+            CITY_ALIASES[alias] for alias_low, pattern, alias in CITY_ENTRIES
+            if (pattern is None and alias in loc)
+            or (pattern is not None and (alias_low is None or alias_low in loc_low)
+                and pattern.search(loc))))
         if out['cities']:
             out['evidence']['cities'] = loc
     for field in ('industry', 'role'):
@@ -200,8 +249,8 @@ def normalize_analytics(job):
             out['evidence'][field] = clean(evidence[field])
             if field=='role': out['roleSource']='saved_evidence'
     if not out['role']:
-        for pattern, role in TITLE_ROLES:
-            if re.search(pattern, clean(job.get('title')), re.I):
+        for pattern, role in TITLE_ROLE_PATTERNS:
+            if pattern.search(clean(job.get('title'))):
                 out['role'] = role
                 out['evidence']['role'] = job['title']
                 out['roleSource']='title_rules'
@@ -247,10 +296,22 @@ def normalize_analytics(job):
     descriptions=[source_text(job.get(field)) for field in description_fields]
     for field in ('title',)+description_fields:
         source=source_text(job.get(field))
-        for alias,name in TECH_ALIASES.items():
-            match=literal_match(alias,source)
-            if not match: continue
-            clause=next((c.strip() for c in re.split(r'[;；\n。]',source) if literal_match(alias,c)),source)
+        if not source: continue
+        source_low=source.lower()
+        clauses=clauses_low=None
+        for alias_low,pattern,alias,name in ALIAS_ENTRIES:
+            # Cheap necessary condition first; the regex still decides every real match.
+            if alias_low is not None and alias_low not in source_low: continue
+            if not pattern.search(source): continue
+            if clauses is None:
+                clauses=CLAUSE_SPLIT.split(source)
+                clauses_low=[c.lower() for c in clauses]
+            clause=source
+            for candidate,candidate_low in zip(clauses,clauses_low):
+                if alias_low is not None and alias_low not in candidate_low: continue
+                if pattern.search(candidate):
+                    clause=candidate.strip()
+                    break
             requirement='mentioned' if field=='title' else requirement_from_clause(clause)
             existing=by_name.get(name.casefold())
             rank={'required':3,'preferred':2,'mentioned':1}
@@ -290,17 +351,9 @@ TRACKS = ('Software & Python','General Engineering','AI / GenAI & LLM',
 
 TRACKS = tuple(dict.fromkeys(TRACKS + tuple(track for _, _, track in OCCUPATION_ROLES)))
 
-def classify_track(job, role=None):
-    """One evidence-backed direction per job; broad engineering is a valid category."""
-    raw=job.get('analysis') if isinstance(job.get('analysis'),dict) else {}
-    evidence=raw.get('evidence') if isinstance(raw.get('evidence'),dict) else {}
-    if raw.get('track') in TRACKS and clean(evidence.get('track')) and raw.get('trackExtractionMethod')!='local_track_rules':
-        return raw['track'],evidence['track'],'saved_evidence'
-    title=clean(job.get('title'))
-    for pattern, occupation, track in OCCUPATION_ROLES:
-        if re.search(pattern,title,re.I) or role == occupation:
-            return track,title or clean(job.get('roleType')),'local_track_rules'
-    specific=[
+OCCUPATION_PATTERNS=[(re.compile(pattern,re.I),occupation,track)
+                       for pattern,occupation,track in OCCUPATION_ROLES]
+TRACK_SPECIFIC_PATTERNS=[(re.compile(pattern,re.I),track) for pattern,track in [
       (r'acoustic|audio|\bdsp\b|sound|akustik|声学|音频','Acoustics & Audio DSP'),
       (r'validation|verification|quality.assurance|\bqa\b|test.engineer|testingenieur|测试|验证','Validation & QA'),
       (r'\biot\b|smart.energy|smart.grid|energy.engineer|energy.system|energietechnik|能源|物联网','Smart Energy & IoT'),
@@ -308,9 +361,22 @@ def classify_track(job, role=None):
       (r'\bdata\b|analytics|daten|数据|分析','Data & Analytics'),
       (r'\bai\b|\bki\b|genai|\bllm\b|\bml\b|machine.learning|deep.learning|artificial.intelligence|generative.ai|agentic|robot.learning|人工智能|机器学习|大模型|智能体','AI / GenAI & LLM'),
       (r'software|python|backend|back.end|frontend|front.end|full.stack|web.develop|developer|entwickler|软件|后端|前端|全栈','Software & Python'),
-    ]
-    for pattern,track in specific:
-        if re.search(pattern,title,re.I): return track,title,'local_track_rules'
+]]
+_TRACK_GENERAL=re.compile(r'engineer|engineering|ingenieur|roboticist|scientist|工程|研发|研究',re.I)
+
+
+def classify_track(job, role=None):
+    """One evidence-backed direction per job; broad engineering is a valid category."""
+    raw=job.get('analysis') if isinstance(job.get('analysis'),dict) else {}
+    evidence=raw.get('evidence') if isinstance(raw.get('evidence'),dict) else {}
+    if raw.get('track') in TRACKS and clean(evidence.get('track')) and raw.get('trackExtractionMethod')!='local_track_rules':
+        return raw['track'],evidence['track'],'saved_evidence'
+    title=clean(job.get('title'))
+    for pattern, occupation, track in OCCUPATION_PATTERNS:
+        if pattern.search(title) or role == occupation:
+            return track,title or clean(job.get('roleType')),'local_track_rules'
+    for pattern,track in TRACK_SPECIFIC_PATTERNS:
+        if pattern.search(title): return track,title,'local_track_rules'
     role_tracks={
       'AI Engineering':'AI / GenAI & LLM','Machine Learning':'AI / GenAI & LLM','AI Architecture':'AI / GenAI & LLM',
       'AI Transformation / Enablement':'AI / GenAI & LLM','AI Solutions Engineering':'AI / GenAI & LLM',
@@ -320,12 +386,12 @@ def classify_track(job, role=None):
       'Full Stack':'Software & Python','Platform / DevOps':'Software & Python','SRE / Cloud':'Software & Python',
     }
     if role in role_tracks:return role_tracks[role],title or clean(job.get('roleType')),'local_track_rules'
-    if re.search(r'engineer|engineering|ingenieur|roboticist|scientist|工程|研发|研究',title,re.I):
+    if _TRACK_GENERAL.search(title):
         return 'General Engineering',title,'local_track_rules'
     # For a generic title, consult only stored job-side description, never candidate text.
     description=source_text(job.get('jd')) or source_text(job.get('description'))
-    for pattern,track in specific:
-        match=re.search(pattern,description,re.I)
+    for pattern,track in TRACK_SPECIFIC_PATTERNS:
+        match=pattern.search(description)
         if match:
             return track,description[max(0,match.start()-80):match.end()+160],'local_track_rules'
     return 'Other / Needs review',title or 'No saved title/description','local_track_rules'
